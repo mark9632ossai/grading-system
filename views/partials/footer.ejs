@@ -1,0 +1,103 @@
+        </div> <!-- Close container div from header -->
+        
+        <footer class="footer mt-5 py-3 bg-light">
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-4">
+                        <h6>Grading System</h6>
+                        <p class="text-muted">
+                            A comprehensive online platform for academic grade management and student result tracking.
+                        </p>
+                    </div>
+                    <div class="col-md-4">
+                        <h6>Quick Links</h6>
+                        <ul class="list-unstyled">
+                            <% if (user) { %>
+                                <li><a href="/grades/dashboard" class="text-decoration-none">Dashboard</a></li>
+                                <% if (user.role === 'student') { %>
+                                    <li><a href="/grades/view" class="text-decoration-none">My Grades</a></li>
+                                <% } %>
+                                <% if (user.role === 'teacher') { %>
+                                    <li><a href="/grades/add" class="text-decoration-none">Add Grade</a></li>
+                                <% } %>
+                                <li><a href="/auth/logout" class="text-decoration-none">Logout</a></li>
+                            <% } else { %>
+                                <li><a href="/auth/login" class="text-decoration-none">Login</a></li>
+                                <li><a href="/auth/register" class="text-decoration-none">Register</a></li>
+                            <% } %>
+                        </ul>
+                    </div>
+                    <div class="col-md-4">
+                        <h6>Contact & Support</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="bi bi-envelope"></i> support@schoolgrading.edu</li>
+                            <li><i class="bi bi-telephone"></i> (123) 456-7890</li>
+                            <li><i class="bi bi-clock"></i> Mon-Fri: 8:00 AM - 5:00 PM</li>
+                        </ul>
+                    </div>
+                </div>
+                <hr>
+                <div class="row">
+                    <div class="col-md-6">
+                        <p class="text-muted mb-0">
+                            &copy; <%= new Date().getFullYear() %> School Grading System. All rights reserved.
+                        </p>
+                    </div>
+                    <div class="col-md-6 text-md-end">
+                        <a href="/privacy" class="text-decoration-none me-3">Privacy Policy</a>
+                        <a href="/terms" class="text-decoration-none me-3">Terms of Service</a>
+                        <a href="/help" class="text-decoration-none">Help Center</a>
+                    </div>
+                </div>
+            </div>
+        </footer>
+        
+        <!-- Bootstrap JS and dependencies -->
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+        <!-- Bootstrap Icons -->
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
+        
+        <!-- Custom JS -->
+        <script src="/js/main.js"></script>
+        
+        <!-- Session timeout warning -->
+        <script>
+            let timeoutWarning;
+            let logoutTimer;
+            
+            function startSessionTimer() {
+                // Reset timers
+                clearTimeout(timeoutWarning);
+                clearTimeout(logoutTimer);
+                
+                // Show warning 1 minute before session expires (23 minutes)
+                timeoutWarning = setTimeout(() => {
+                    showSessionWarning();
+                }, 23 * 60 * 1000); // 23 minutes
+                
+                // Auto logout after 24 minutes (session is 24 minutes in server)
+                logoutTimer = setTimeout(() => {
+                    window.location.href = '/auth/logout?timeout=true';
+                }, 24 * 60 * 1000); // 24 minutes
+            }
+            
+            function showSessionWarning() {
+                if (confirm('Your session will expire in 1 minute. Click OK to stay logged in, or Cancel to logout now.')) {
+                    // Refresh session
+                    fetch('/auth/keep-alive')
+                        .then(() => startSessionTimer());
+                } else {
+                    window.location.href = '/auth/logout';
+                }
+            }
+            
+            // Reset timer on user activity
+            ['click', 'mousemove', 'keypress'].forEach(event => {
+                document.addEventListener(event, startSessionTimer);
+            });
+            
+            // Start timer when page loads
+            document.addEventListener('DOMContentLoaded', startSessionTimer);
+        </script>
+    </body>
+</html>

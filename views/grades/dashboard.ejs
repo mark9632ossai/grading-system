@@ -1,0 +1,63 @@
+<%- include('../partials/header', {title: 'Dashboard'}) -%>
+    <h2>Dashboard</h2>
+    
+    <% if (role === 'student') { %>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Student Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <p><strong>Name:</strong> <%= student.firstName %> <%= student.lastName %></p>
+                        <p><strong>Grade Level:</strong> <%= student.gradeLevel %></p>
+                        <p><strong>Section:</strong> <%= student.section %></p>
+                        <p><strong>Academic Year:</strong> <%= student.academicYear %></p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Quick Actions</h5>
+                    </div>
+                    <div class="card-body">
+                        <a href="/grades/view" class="btn btn-primary">View My Grades</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <% if (grades && grades.length > 0) { %>
+            <h4 class="mt-4">Recent Grades</h4>
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Subject</th>
+                        <th>Term</th>
+                        <th>Score</th>
+                        <th>Grade</th>
+                        <th>GPA</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% grades.slice(0,5).forEach(grade => { %>
+                        <tr>
+                            <td><%= grade.subject.subjectName %></td>
+                            <td><%= grade.term %></td>
+                            <td><%= grade.totalScore.toFixed(2) %></td>
+                            <td><%= grade.letterGrade %></td>
+                            <td><%= grade.gpa %></td>
+                        </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        <% } %>
+        
+    <% } else if (role === 'teacher') { %>
+        <!-- Teacher dashboard content -->
+    <% } else if (role === 'admin') { %>
+        <!-- Admin dashboard content -->
+    <% } %>
+
+<%- include('../partials/footer') -%>

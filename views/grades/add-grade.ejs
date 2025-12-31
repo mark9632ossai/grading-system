@@ -1,0 +1,245 @@
+<%- include('../partials/header', {title: 'Add Grade'}) -%>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">Add New Grade</h4>
+                </div>
+                <div class="card-body">
+                    <% if (error) { %>
+                        <div class="alert alert-danger">
+                            <%= error %>
+                        </div>
+                    <% } %>
+                    
+                    <form action="/grades/add" method="POST">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="studentId" class="form-label">Student *</label>
+                                <select class="form-select" id="studentId" name="studentId" required>
+                                    <option value="">Select Student</option>
+                                    <% if (students) { %>
+                                        <% students.forEach(student => { %>
+                                            <option value="<%= student._id %>">
+                                                <%= student.studentId %> - <%= student.firstName %> <%= student.lastName %> (Grade <%= student.gradeLevel %>)
+                                            </option>
+                                        <% }) %>
+                                    <% } %>
+                                </select>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="subjectId" class="form-label">Subject *</label>
+                                <select class="form-select" id="subjectId" name="subjectId" required>
+                                    <option value="">Select Subject</option>
+                                    <% if (subjects) { %>
+                                        <% subjects.forEach(subject => { %>
+                                            <option value="<%= subject._id %>">
+                                                <%= subject.subjectCode %> - <%= subject.subjectName %>
+                                            </option>
+                                        <% }) %>
+                                    <% } %>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="academicYear" class="form-label">Academic Year *</label>
+                                <select class="form-select" id="academicYear" name="academicYear" required>
+                                    <option value="">Select Year</option>
+                                    <% const currentYear = new Date().getFullYear(); %>
+                                    <option value="<%= currentYear-1 %>-<%= currentYear %>"><%= currentYear-1 %>-<%= currentYear %></option>
+                                    <option value="<%= currentYear %>-<%= currentYear+1 %>"><%= currentYear %>-<%= currentYear+1 %></option>
+                                    <option value="<%= currentYear+1 %>-<%= currentYear+2 %>"><%= currentYear+1 %>-<%= currentYear+2 %></option>
+                                </select>
+                            </div>
+                            
+                            <div class="col-md-4 mb-3">
+                                <label for="term" class="form-label">Term *</label>
+                                <select class="form-select" id="term" name="term" required>
+                                    <option value="">Select Term</option>
+                                    <option value="First">First Term</option>
+                                    <option value="Second">Second Term</option>
+                                    <option value="Third">Third Term</option>
+                                    <option value="Final">Final Term</option>
+                                </select>
+                            </div>
+                            
+                            <div class="col-md-4 mb-3">
+                                <label for="gradeDate" class="form-label">Grade Date</label>
+                                <input type="date" 
+                                       class="form-control" 
+                                       id="gradeDate" 
+                                       name="gradeDate" 
+                                       value="<%= new Date().toISOString().split('T')[0] %>">
+                            </div>
+                        </div>
+                        
+                        <hr>
+                        <h5 class="mb-3">Assessment Scores</h5>
+                        
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="quizzes" class="form-label">Quiz Scores (comma separated)</label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       id="quizzes" 
+                                       name="quizzes" 
+                                       placeholder="e.g., 85, 90, 78"
+                                       value="<%= formData && formData.quizzes || '' %>">
+                                <div class="form-text">Enter up to 5 quiz scores (0-100)</div>
+                            </div>
+                            
+                            <div class="col-md-4 mb-3">
+                                <label for="assignments" class="form-label">Assignment Scores (comma separated)</label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       id="assignments" 
+                                       name="assignments" 
+                                       placeholder="e.g., 95, 88, 92"
+                                       value="<%= formData && formData.assignments || '' %>">
+                                <div class="form-text">Enter up to 3 assignment scores (0-100)</div>
+                            </div>
+                            
+                            <div class="col-md-4 mb-3">
+                                <label for="projects" class="form-label">Project Scores (comma separated)</label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       id="projects" 
+                                       name="projects" 
+                                       placeholder="e.g., 85, 90"
+                                       value="<%= formData && formData.projects || '' %>">
+                                <div class="form-text">Enter up to 2 project scores (0-100)</div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="midterm" class="form-label">Midterm Exam Score *</label>
+                                <input type="number" 
+                                       class="form-control" 
+                                       id="midterm" 
+                                       name="midterm" 
+                                       min="0" 
+                                       max="100" 
+                                       step="0.1"
+                                       value="<%= formData && formData.midterm || '' %>"
+                                       required>
+                                <div class="form-text">Score out of 100</div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="final" class="form-label">Final Exam Score *</label>
+                                <input type="number" 
+                                       class="form-control" 
+                                       id="final" 
+                                       name="final" 
+                                       min="0" 
+                                       max="100" 
+                                       step="0.1"
+                                       value="<%= formData && formData.final || '' %>"
+                                       required>
+                                <div class="form-text">Score out of 100</div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="remarks" class="form-label">Additional Remarks</label>
+                            <textarea class="form-control" 
+                                      id="remarks" 
+                                      name="remarks" 
+                                      rows="3"
+                                      placeholder="Any additional comments or notes..."><%= formData && formData.remarks || '' %></textarea>
+                        </div>
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <button type="reset" class="btn btn-secondary me-md-2">Reset</button>
+                            <button type="submit" class="btn btn-primary">Submit Grade</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Grade Weighting Information -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Grading System Information</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Component</th>
+                                <th>Weight</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Quizzes</td>
+                                <td>20%</td>
+                                <td>Average of all quiz scores</td>
+                            </tr>
+                            <tr>
+                                <td>Assignments</td>
+                                <td>20%</td>
+                                <td>Average of all assignment scores</td>
+                            </tr>
+                            <tr>
+                                <td>Projects</td>
+                                <td>20%</td>
+                                <td>Average of all project scores</td>
+                            </tr>
+                            <tr>
+                                <td>Midterm Exam</td>
+                                <td>20%</td>
+                                <td>Single exam score</td>
+                            </tr>
+                            <tr>
+                                <td>Final Exam</td>
+                                <td>20%</td>
+                                <td>Single exam score</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    
+                    <h6>Grading Scale:</h6>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <span class="badge bg-success">A: 90-100</span>
+                        </div>
+                        <div class="col-md-3">
+                            <span class="badge bg-primary">B: 80-89</span>
+                        </div>
+                        <div class="col-md-3">
+                            <span class="badge bg-warning">C: 70-79</span>
+                        </div>
+                        <div class="col-md-3">
+                            <span class="badge bg-danger">D/F: Below 70</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Auto-calculate total score preview
+        document.addEventListener('DOMContentLoaded', function() {
+            const inputs = ['quizzes', 'assignments', 'projects', 'midterm', 'final'];
+            
+            inputs.forEach(inputId => {
+                const input = document.getElementById(inputId);
+                if (input) {
+                    input.addEventListener('input', updatePreview);
+                }
+            });
+            
+            function updatePreview() {
+                // This function would calculate and show a preview of the total score
+                // Implementation depends on your specific needs
+            }
+        });
+    </script>
+<%- include('../partials/footer') -%>

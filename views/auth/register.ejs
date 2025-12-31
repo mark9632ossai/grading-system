@@ -1,0 +1,166 @@
+<%- include('../partials/header', {title: 'Register'}) -%>
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">Create Account</h4>
+                </div>
+                <div class="card-body">
+                    <% if (error) { %>
+                        <div class="alert alert-danger">
+                            <%= error %>
+                        </div>
+                    <% } %>
+                    
+                    <form action="/auth/register" method="POST">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="username" class="form-label">Username *</label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       id="username" 
+                                       name="username" 
+                                       value="<%= formData && formData.username || '' %>" 
+                                       required>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="email" class="form-label">Email Address *</label>
+                                <input type="email" 
+                                       class="form-control" 
+                                       id="email" 
+                                       name="email" 
+                                       value="<%= formData && formData.email || '' %>" 
+                                       required>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="password" class="form-label">Password *</label>
+                                <input type="password" 
+                                       class="form-control" 
+                                       id="password" 
+                                       name="password" 
+                                       required>
+                                <div class="form-text">
+                                    Must be at least 8 characters
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="confirmPassword" class="form-label">Confirm Password *</label>
+                                <input type="password" 
+                                       class="form-control" 
+                                       id="confirmPassword" 
+                                       name="confirmPassword" 
+                                       required>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="role" class="form-label">Register as *</label>
+                                <select class="form-select" id="role" name="role" required>
+                                    <option value="">Select Role</option>
+                                    <option value="student" <%= formData && formData.role === 'student' ? 'selected' : '' %>>Student</option>
+                                    <option value="teacher" <%= formData && formData.role === 'teacher' ? 'selected' : '' %>>Teacher</option>
+                                    <option value="admin" <%= formData && formData.role === 'admin' ? 'selected' : '' %>>Administrator</option>
+                                </select>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3" id="studentIdField" style="display: none;">
+                                <label for="studentId" class="form-label">Student ID *</label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       id="studentId" 
+                                       name="studentId" 
+                                       value="<%= formData && formData.studentId || '' %>"
+                                       placeholder="e.g., S2023001">
+                                <div class="form-text">
+                                    Enter your school-issued student ID
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="terms" name="terms" required>
+                                <label class="form-check-label" for="terms">
+                                    I agree to the <a href="#" data-bs-toggle="modal" data-bs-target="#termsModal">Terms and Conditions</a>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary">Create Account</button>
+                            <a href="/auth/login" class="btn btn-link">Already have an account? Login here</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Terms Modal -->
+            <div class="modal fade" id="termsModal" tabindex="-1">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Terms and Conditions</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <p>By registering for the Grading System, you agree to:</p>
+                            <ul>
+                                <li>Provide accurate information</li>
+                                <li>Keep your credentials secure</li>
+                                <li>Use the system for legitimate academic purposes only</li>
+                                <li>Respect the privacy of other users</li>
+                                <li>Comply with school policies and regulations</li>
+                            </ul>
+                            <p>Unauthorized access or misuse may result in account suspension.</p>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        document.getElementById('role').addEventListener('change', function() {
+            const studentIdField = document.getElementById('studentIdField');
+            if (this.value === 'student') {
+                studentIdField.style.display = 'block';
+                document.getElementById('studentId').required = true;
+            } else {
+                studentIdField.style.display = 'none';
+                document.getElementById('studentId').required = false;
+            }
+        });
+        
+        // Check if role was previously selected
+        document.addEventListener('DOMContentLoaded', function() {
+            const roleSelect = document.getElementById('role');
+            if (roleSelect.value === 'student') {
+                document.getElementById('studentIdField').style.display = 'block';
+            }
+            
+            // Password confirmation validation
+            const password = document.getElementById('password');
+            const confirmPassword = document.getElementById('confirmPassword');
+            
+            function validatePassword() {
+                if (password.value !== confirmPassword.value) {
+                    confirmPassword.setCustomValidity("Passwords don't match");
+                } else {
+                    confirmPassword.setCustomValidity('');
+                }
+            }
+            
+            password.addEventListener('change', validatePassword);
+            confirmPassword.addEventListener('keyup', validatePassword);
+        });
+    </script>
+<%- include('../partials/footer') -%>

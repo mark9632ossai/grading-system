@@ -1,0 +1,90 @@
+<%- include('../partials/header', {title: 'My Grades'}) -%>
+    <h2>My Grades</h2>
+    
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5>Student Information</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Name:</strong> <%= student.firstName %> <%= student.lastName %></p>
+                    <p><strong>Student ID:</strong> <%= student.studentId %></p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Overall GPA:</strong> <span class="badge bg-success"><%= overallGPA %></span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <% if (grades && grades.length > 0) { %>
+        <% const groupedGrades = {}; 
+           grades.forEach(grade => {
+               if (!groupedGrades[grade.academicYear]) {
+                   groupedGrades[grade.academicYear] = {};
+               }
+               if (!groupedGrades[grade.academicYear][grade.term]) {
+                   groupedGrades[grade.academicYear][grade.term] = [];
+               }
+               groupedGrades[grade.academicYear][grade.term].push(grade);
+           });
+        %>
+
+        <% Object.keys(groupedGrades).forEach(year => { %>
+            <h4>Academic Year: <%= year %></h4>
+            <% Object.keys(groupedGrades[year]).forEach(term => { %>
+                <h5 class="mt-3"><%= term %> Term</h5>
+                <table class="table table-bordered">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Subject</th>
+                            <th>Quizzes</th>
+                            <th>Assignments</th>
+                            <th>Projects</th>
+                            <th>Midterm</th>
+                            <th>Final</th>
+                            <th>Total</th>
+                            <th>Grade</th>
+                            <th>GPA</th>
+                            <th>Remarks</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% groupedGrades[year][term].forEach(grade => { %>
+                            <tr>
+                                <td><%= grade.subject.subjectName %></td>
+                                <td><%= grade.scores.quizzes.join(', ') %></td>
+                                <td><%= grade.scores.assignments.join(', ') %></td>
+                                <td><%= grade.scores.projects.join(', ') %></td>
+                                <td><%= grade.scores.midterm %></td>
+                                <td><%= grade.scores.final %></td>
+                                <td><%= grade.totalScore.toFixed(2) %></td>
+                                <td>
+                                    <span class="badge <%= 
+                                        grade.letterGrade === 'A' ? 'bg-success' : 
+                                        grade.letterGrade === 'B' ? 'bg-primary' : 
+                                        grade.letterGrade === 'C' ? 'bg-warning' : 
+                                        grade.letterGrade === 'D' ? 'bg-info' : 'bg-danger' %>">
+                                        <%= grade.letterGrade %>
+                                    </span>
+                                </td>
+                                <td><%= grade.gpa %></td>
+                                <td>
+                                    <span class="badge <%= grade.remarks === 'Passed' ? 'bg-success' : 'bg-danger' %>">
+                                        <%= grade.remarks %>
+                                    </span>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+            <% }) %>
+        <% }) %>
+    <% } else { %>
+        <div class="alert alert-info">
+            No grades available yet.
+        </div>
+    <% } %>
+
+<%- include('../partials/footer') -%>
