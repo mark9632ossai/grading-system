@@ -1,0 +1,18 @@
+<%- include('../partials/header', {title: 'Student Requests'}) -%>
+
+<div class="container">
+    <h3>Pending Student Requests</h3>
+
+    <% requests.forEach(r => { %>
+        <div class="card p-3 mb-2">
+            <strong><%= r.firstName %> <%= r.lastName %></strong>
+            <p>Grade: <%= r.gradeLevel %> | Year: <%= r.academicYear %></p>
+
+            <form action="/students/approve/<%= r._id %>" method="POST">
+                <button class="btn btn-success">Approve</button>
+            </form>
+        </div>
+    <% }) %>
+</div>
+
+<%- include('../partials/footer') -%>

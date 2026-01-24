@@ -1,0 +1,29 @@
+<%- include('../partials/header', {title: 'Student List'}) -%>
+
+<div class="container">
+    <h3>Students</h3>
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Student ID</th>
+                <th>Name</th>
+                <th>Grade</th>
+                <th>Section</th>
+                <th>Academic Year</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% students.forEach(s => { %>
+                <tr>
+                    <td><%= s.studentId %></td>
+                    <td><%= s.firstName %> <%= s.lastName %></td>
+                    <td><%= s.gradeLevel %></td>
+                    <td><%= s.section %></td>
+                    <td><%= s.academicYear %></td>
+                </tr>
+            <% }) %>
+        </tbody>
+    </table>
+</div>
+
+<%- include('../partials/footer') -%>

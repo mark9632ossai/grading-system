@@ -13,6 +13,7 @@ mongoose.connect(process.env.MONGODB_URI)
 .catch(err => console.error('❌ MongoDB error:', err));
 
 // Middleware
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static('public'));
@@ -46,6 +47,7 @@ app.get('/test-register', (req, res) => {
         error: null,
         formData: {}
     });
+    
 });
 
 const PORT = process.env.PORT || 8000;
@@ -54,3 +56,5 @@ app.listen(PORT, () => {
     console.log(`✅ Test login: http://localhost:${PORT}/test-login`);
     console.log(`✅ Test register: http://localhost:${PORT}/test-register`);
 });
+
+app.li

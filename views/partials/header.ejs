@@ -13,26 +13,44 @@
             <a class="navbar-brand" href="/">Grading System</a>
             <div class="collapse navbar-collapse">
                 <ul class="navbar-nav ms-auto">
-                    <% if (user) { %>
+
+                    <% if (locals.user) { %>
                         <li class="nav-item">
-                            <span class="nav-link">Welcome, <%= user.username %> (<%= user.role %>)</span>
+                            <span class="nav-link">
+                                Welcome, <%= locals.user.username %> (<%= locals.user.role %>)
+                            </span>
                         </li>
+
                         <li class="nav-item">
-                            <a class="nav-link" href="/grades/dashboard">Dashboard</a>
+                            <a class="nav-link" href="/admin/dashboard">Admin Panel</a>
                         </li>
-                        <% if (user.role === 'student') { %>
+
+                        <% if (locals.user.role === 'student') { %>
                             <li class="nav-item">
                                 <a class="nav-link" href="/grades/view">My Grades</a>
                             </li>
                         <% } %>
-                        <% if (user.role === 'teacher') { %>
+
+                        <% if (locals.user.role === 'teacher') { %>
                             <li class="nav-item">
                                 <a class="nav-link" href="/grades/add">Add Grade</a>
                             </li>
+
+                            <li class="nav-item">
+                                <a href="/students/request" class="nav-link">Request Student</a>
+                            </li>
                         <% } %>
+
+                        <% if (locals.user.role === 'admin') { %>
+                            <li class="nav-item">
+                                <a href="/students/requests" class="nav-link">Approve Students</a>
+                            </li>
+                        <% } %>
+
                         <li class="nav-item">
                             <a class="nav-link" href="/auth/logout">Logout</a>
                         </li>
+
                     <% } else { %>
                         <li class="nav-item">
                             <a class="nav-link" href="/auth/login">Login</a>
@@ -41,8 +59,10 @@
                             <a class="nav-link" href="/auth/register">Register</a>
                         </li>
                     <% } %>
+
                 </ul>
             </div>
         </div>
     </nav>
+
     <div class="container mt-4">

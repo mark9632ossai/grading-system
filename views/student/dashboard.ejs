@@ -1,0 +1,9 @@
+<%- include('../partials/header', {title: 'Student Dashboard'}) -%>
+
+<div class="container">
+    <h3>Welcome, <%= user.username %></h3>
+    <p>Your Student ID: <%= user.studentId %></p>
+    <a href="/grades/dashboard" class="btn btn-primary">View Grades</a>
+</div>
+
+<%- include('../partials/footer') -%>

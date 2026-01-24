@@ -1,0 +1,40 @@
+<%- include('../partials/header', {title: 'Admin Dashboard'}) -%>
+
+<div class="container">
+    <h3>Admin Dashboard</h3>
+
+    <!-- 🔥 ADMIN-ONLY SECTION -->
+    <% if (user && user.role === 'admin') { %>
+
+        <h5>Create Teacher / Admin</h5>
+        <form action="/admin/create-staff" method="POST">
+            <input class="form-control mb-2" name="username" placeholder="Username" required>
+            <input class="form-control mb-2" name="email" placeholder="Email" required>
+            <input class="form-control mb-2" name="password" placeholder="Password" required>
+
+            <select class="form-select mb-2" name="role" required>
+                <option value="">Select Role</option>
+                <option value="teacher">Teacher</option>
+                <option value="admin">Admin</option>
+            </select>
+
+            <button class="btn btn-primary">Create Staff</button>
+        </form>
+
+        <hr>
+
+        <a href="/students/requests" class="btn btn-success">
+            View Pending Student Requests
+        </a>
+
+    <% } else { %>
+
+        <!-- ❌ NOT ADMIN -->
+        <div class="alert alert-danger mt-3">
+            Access denied. Admins only.
+        </div>
+
+    <% } %>
+</div>
+
+<%- include('../partials/footer') -%>

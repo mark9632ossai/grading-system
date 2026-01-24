@@ -8,77 +8,92 @@ require('dotenv').config();
 // Import routes
 const authRoutes = require('./routes/auth');
 const gradeRoutes = require('./routes/grades');
+const studentRoutes = require('./routes/students');
+const adminRoutes = require('./routes/admin');
+
 
 const app = express();
 
-// Database connection
+
+// =======================
+// DATABASE CONNECTION
+// =======================
 const mongoUrl = process.env.MONGODB_URI || 'mongodb://localhost:27017/grading-system';
 
 mongoose.connect(mongoUrl)
-.then(() => {
-    console.log('✅ MongoDB connected successfully');
-})
-.catch(err => {
-    console.error('❌ MongoDB connection error:', err);
-});
+.then(() => console.log('✅ MongoDB connected successfully'))
+.catch(err => console.error('❌ MongoDB connection error:', err));
 
-// Middleware - Express 5.x doesn't need body-parser, it's built-in
+
+// =======================
+// MIDDLEWARE
+// =======================
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, 'public')));
 
-// View engine
+
+// =======================
+// VIEW ENGINE
+// =======================
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 
-// Session configuration - connect-mongo v6.x syntax
-// NOTE: connect-mongo v6.x requires different configuration
+
+// =======================
+// 🔐 SESSION CONFIG (FIXED)
+// =======================
 app.use(session({
     secret: process.env.SESSION_SECRET || 'your-secret-key',
     resave: false,
     saveUninitialized: false,
-    store: MongoStore.create({
-        mongoUrl: mongoUrl,
-        // For v6.x, you might need to pass the clientPromise
-        // clientPromise: mongoose.connection.getClient() // Uncomment if needed
+    rolling: true, // keeps session fresh
+    store: MongoStore.create({ 
+        mongoUrl,
+        ttl: 14 * 24 * 60 * 60, // 14 days
+        autoRemove: 'native',
+        touchAfter: 24 * 3600 // 🔥 prevents constant touching
     }),
     cookie: { 
-        maxAge: 1000 * 60 * 60 * 24, // 24 hours
+        maxAge: 1000 * 60 * 60 * 24,
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production'
     }
 }));
 
-// Flash messages and user data middleware
+
+// =======================
+// 🌍 GLOBAL TEMPLATE VARIABLES (CRASH-PROOF)
+// =======================
 app.use((req, res, next) => {
-    // Set user data
     res.locals.user = req.session.user || null;
-    
-    // Set flash messages
     res.locals.successMessage = req.session.successMessage || null;
     res.locals.errorMessage = req.session.errorMessage || null;
-    res.locals.infoMessage = req.session.infoMessage || null;
-    res.locals.warningMessage = req.session.warningMessage || null;
-    
-    // Clear flash messages after they're used
-    delete req.session.successMessage;
-    delete req.session.errorMessage;
-    delete req.session.infoMessage;
-    delete req.session.warningMessage;
-    
-    // Add helper function to set flash messages
-    req.setFlash = function(type, message) {
-        req.session[`${type}Message`] = message;
-    };
-    
+
+    // Prevent EJS crashes
+    res.locals.error = null;
+    res.locals.formData = {};
+
+    // Clear flash messages
+    req.session.successMessage = null;
+    req.session.errorMessage = null;
+
     next();
 });
 
-// Routes
+
+// =======================
+// ROUTES
+// =======================
 app.use('/auth', authRoutes);
 app.use('/grades', gradeRoutes);
+app.use('/students', studentRoutes);
+app.use('/admin', adminRoutes);
 
-// Home route
+
+// =======================
+// HOME ROUTE
+// =======================
 app.get('/', (req, res) => {
     if (req.session.user) {
         return res.redirect('/grades/dashboard');
@@ -86,23 +101,38 @@ app.get('/', (req, res) => {
     res.render('index', { title: 'Grading System' });
 });
 
-// 404 Error handler
-app.use((req, res, next) => {
+
+// =======================
+// 404 HANDLER
+// =======================
+app.use((req, res) => {
     res.status(404).render('error', {
         error: 'Page not found',
         message: 'The page you are looking for does not exist.'
     });
 });
 
-// Global error handler
+
+// =======================
+// 🛡 SAFE GLOBAL ERROR HANDLER
+// =======================
 app.use((err, req, res, next) => {
-    console.error(err.stack);
+    console.error('💥 ERROR:', err.stack);
+
+    if (res.headersSent) {
+        return next(err);
+    }
+
     res.status(500).render('error', {
         error: 'Internal Server Error',
         message: 'Something went wrong! Please try again later.'
     });
 });
 
+
+// =======================
+// SERVER START
+// =======================
 const PORT = process.env.PORT || 8000;
 app.listen(PORT, () => {
     console.log(`🚀 Server running on port ${PORT}`);

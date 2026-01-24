@@ -1,0 +1,16 @@
+<%- include('../partials/header', {title: 'Request Student'}) -%>
+
+<div class="container">
+    <h3>Request New Student</h3>
+
+    <form action="/students/request" method="POST">
+        <input class="form-control mb-2" name="firstName" placeholder="First Name" required>
+        <input class="form-control mb-2" name="lastName" placeholder="Last Name" required>
+        <input class="form-control mb-2" name="gradeLevel" placeholder="Grade (e.g. 10)" required>
+        <input class="form-control mb-2" name="section" placeholder="Section" required>
+        <input class="form-control mb-2" name="academicYear" placeholder="2026" required>
+        <button class="btn btn-primary">Submit Request</button>
+    </form>
+</div>
+
+<%- include('../partials/footer') -%>
